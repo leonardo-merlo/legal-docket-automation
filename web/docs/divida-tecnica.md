@@ -50,8 +50,7 @@ português, RLS no fim). Não altera o banco — é só o arquivo.
 
 ### Ingestão via Gmail API: o que precisa estar resolvido antes do modo ativo
 
-Aberto em 08/10/2026, na implementação da ingestão (plano
-`docs/superpowers/plans/2026-09-10-ingestao-gmail-api.md`). Nada disso afeta o modo
+Aberto em 08/10/2026, na implementação da ingestão. Nada disso afeta o modo
 sombra, que só lê e guarda o e-mail. Tudo afeta o modo ativo, que grava em `processos`.
 
 - **Remetente pode ser forjado.** `remetenteAceito` (`lib/gmail/config.ts`) confia só

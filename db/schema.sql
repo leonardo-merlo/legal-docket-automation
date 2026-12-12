@@ -96,6 +96,8 @@ CREATE TABLE public.processos (
   lote_id text,
   numero_publicacao text,
   duracao_extracao_s integer,
+  falhas_nao_localizado integer DEFAULT 0 NOT NULL,
+  robo_desistiu_em timestamp with time zone,
   CONSTRAINT processos_pkey PRIMARY KEY (id),
   CONSTRAINT processos_numero_cnj_key UNIQUE (numero_cnj),
   CONSTRAINT processos_email_id_fkey FOREIGN KEY (email_id) REFERENCES emails_recebidos(id),

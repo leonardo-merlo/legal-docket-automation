@@ -4,7 +4,7 @@
 
 Docket automation for a small Brazilian law firm: it reads the daily court-publication e-mail, pulls each case's documents from the court websites, and has an LLM draft the next step and deadline for a lawyer to review.
 
-> **About this repository.** The system runs in production for a real client. It was built over five months (June–October 2026) in two private repositories (214 commits). This is a sanitized copy of the current state: client names, people, case numbers and e-mails were replaced with fictitious values ("Exemplo Advogados", "Rafael", "Helena", "Marina"). Code comments and identifiers are in Portuguese, the language of the team and the domain.
+> **About this repository.** The system runs in production for a real client. It was built over six months (June–November 2026) in two production repositories (over 200 commits), which are not linked here. This is a sanitized copy of the current state: client names, people, case numbers and e-mails were replaced with fictitious values ("Exemplo Advogados", "Rafael", "Helena", "Marina"). Code comments and identifiers are in Portuguese, the language of the team and the domain.
 
 ## The problem
 
@@ -14,7 +14,7 @@ Every business day the firm receives an e-mail listing the court publications th
 
 - **E-mail ingestion (Gmail API).** A scheduled job (`pg_cron`, every 15 minutes) calls an API route that reads new publication e-mails, checks the sender with Gmail's `Authentication-Results`, parses the case numbers (CNJ) and queues them. A "shadow" mode records what it would do without touching the queue.
 - **Routing.** Each CNJ number is routed to the court system that holds it, mainly from the number itself (court segment, tribunal, origin). The label in the e-mail can only refine the choice within the same court.
-- **Document extraction (Playwright).** A local agent drives the lawyer's own Chrome, already logged in, over the DevTools protocol and extracts the case documents from five court systems: PJe TJMG, eProc TJMG, RUPE (TJMG 2nd instance), eProc JFMG and eProc TRF6. *Planned:* PJe TJRJ and eProc TRF2 are mapped but have no extractor yet.
+- **Document extraction (Playwright).** A local agent drives the lawyer's own Chrome, already logged in, over the DevTools protocol and extracts the case documents from five court systems: PJe TJMG, eProc TJMG, RUPE (TJMG 2nd instance), eProc JFMG and eProc TRF6. A case that RUPE cannot find in six runs in a row is set aside and listed in the panel for a person to handle. *Planned:* PJe TJRJ and eProc TRF2 are mapped but have no extractor yet.
 - **LLM analysis (Claude).** The documents, plus a reference of the Brazilian Civil Procedure Code, go to Claude (`claude-haiku-5-5`). It returns a JSON draft: suggested status, legal and internal deadlines, risk, next action and responsible lawyer. Token usage and cost in USD are stored with each draft.
 - **Review panel (Next.js).** Lawyers approve, edit or reject each draft. A rejection requires a reason, and every review is recorded so the analysis quality can be measured. Approved drafts become tasks with deadlines, which can be forwarded to another lawyer.
 - **Remote control of the agent.** The panel starts and stops extraction runs on the office computers. It also shows which computers are online, the progress of the current run and why a case failed.
@@ -90,13 +90,13 @@ The agent never opens a port. It only polls Supabase, so it works behind any off
 ## Testing
 
 ```bash
-# web/: 149 tests with Vitest (parser, routing, Gmail auth, crypto, metrics)
+# web/: 155 tests with Vitest (parser, routing, Gmail auth, crypto, metrics)
 cd web
 npm test
 npm run lint
 npx tsc --noEmit
 
-# agent/: 202 tests with pytest (routing, run outcomes, Chrome recovery, LLM output checks)
+# agent/: 206 tests with pytest (routing, run outcomes, Chrome recovery, LLM output checks)
 cd agent
 pip install -r requirements-dev.txt
 pytest
@@ -140,14 +140,30 @@ CI builds this image and checks that it serves HTTP. The agent is not containeri
 
 The agent expects Chrome to be started with `--remote-debugging-port=9222` (`agent/windows/iniciar-chrome-debug.bat`) and the user to be logged in to the court systems. Every environment variable is listed with a comment in `web/.env.example` and `agent/.env.example`.
 
+## How to read this code
+
+A suggested order, following one court publication from the e-mail to the lawyer's task list:
+
+1. [`db/schema.sql`](db/schema.sql): the tables (`processos`, `documentos`, `rascunhos`, `tarefas`, `comandos`) and the triggers behind decision 3.
+2. [`web/lib/gmail/sincronizar.ts`](web/lib/gmail/sincronizar.ts): the scheduled e-mail sync. It checks the sender with [`autenticacao.ts`](web/lib/gmail/autenticacao.ts) and reads the case numbers with the pure function `parsearPauta` in [`parser.ts`](web/lib/gmail/parser.ts).
+3. [`web/app/api/comandos/route.ts`](web/app/api/comandos/route.ts): the panel writes a command for an office computer.
+4. [`agent/agente.py`](agent/agente.py): the agent polls for that command, reports that the computer is online and starts a run.
+5. [`agent/cnj_router.py`](agent/cnj_router.py): `rotear` decides which court system holds each case.
+6. [`agent/runner.py`](agent/runner.py): the extraction run. It attaches to Chrome ([`sistema_auth.py`](agent/sistema_auth.py), [`chrome_saude.py`](agent/chrome_saude.py)), calls one extractor per court (start with [`pje_extractor.py`](agent/pje_extractor.py)) and saves the documents.
+7. [`agent/analyzer.py`](agent/analyzer.py): the prompt to Claude, the checks on its JSON answer (`revisar_analise`) and the cost of each call.
+8. [`web/app/processos/[id]/actions.ts`](web/app/processos/%5Bid%5D/actions.ts): the lawyer approves (`aprovarRascunho` creates the task) or rejects the draft.
+
+Most modules have their tests next to them (`*.test.ts` in `web/`, `test_*.py` in `agent/`). Reading a test first is often the fastest way to see what a function is for. Known gaps are written down in `agent/docs/divida-tecnica.md` and `web/docs/divida-tecnica.md`.
+
 ## Repository layout
 
 ```
-web/      Next.js panel (app/, components/, lib/) and its specs and docs
+web/      Next.js panel (app/, components/, lib/) and its specs and docs (docs/, specs/)
   openapi.yaml  OpenAPI 3.1 description of the panel's API routes
 agent/    Python agent: extractors, runner, analyzer, tests next to each module
   tools/    manual diagnostics (not run in CI)
   windows/  .bat launchers used on the office computers
   cpc/      Civil Procedure Code reference sent to the LLM
+  docs/     incident walkthroughs, technical debt, design notes
 db/       Postgres schema (structure only)
 ```
