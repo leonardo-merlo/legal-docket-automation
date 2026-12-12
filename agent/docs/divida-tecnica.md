@@ -21,7 +21,7 @@ então trava os dois botões até os 90 minutos de abandono passarem, e destrava
 antes disso exige SQL na mão.
 
 É a hipótese mais forte para o travamento de 08/09/2026 às 15:46 (comando pego
-em 0,8s, nunca mais atualizado, bloco de erro vazio) — ver `aprendizados.md`.
+em 0,8s, nunca mais atualizado, bloco de erro vazio).
 Não está provado: exigiria a máquina do Rafael no instante exato.
 
 **Por que assim:** em 09/09 foi corrigido o defeito vizinho (o script abria uma
@@ -304,8 +304,7 @@ inalterado desde 11:04, comprovado por vigia externo) e não existia mais às
 12:43:52. Nenhum código conhecido pode tê-la fechado: a limpeza protege por
 `ids_no_inicio` e o ID dela estava lá; o fallback do PJe não disparou (o PJe
 achou a aba dele); não foi descarte do Chrome (a aba não estava na barra); e
-havia **um** agente só na máquina, conferido pelo processo pai. Ver
-`aprendizados.md`, entrada de 09/09.
+havia **um** agente só na máquina, conferido pelo processo pai.
 
 **Por que assim:** a janela de 12 minutos em que aconteceu é exatamente onde o
 vigia de abas morreu. Não sobrou evidência, e inventar uma quinta hipótese sem

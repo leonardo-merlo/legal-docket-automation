@@ -81,7 +81,7 @@ MOTIVO_SISTEMA_TRAVOU = ("A aba deste sistema travou e o robô não conseguiu "
 
 # Como a rodada trata o login. Eram dois valores num booleano (`modo_auto`) e
 # passaram a ser três quando "abrir os sistemas" virou um comando separado de
-# "extrair" — ver docs/handoff-2026-08-16-separar-login-e-painel.md.
+# "extrair".
 MODO_INTERATIVO = "interativo"       # abre as abas e espera Enter no terminal
 MODO_AUTO = "auto"                   # observa o Chrome e dispara sozinho
 MODO_ASSUMIR_LOGADO = "assumir_logado"  # o login já foi feito, vai direto

@@ -1,7 +1,6 @@
 // Leitura do e-mail do Recorte Digital (OAB/MG). Função pura: nada de banco, nada de
 // rede — ver parser.test.ts (dados inventados) e parser.fixture.test.ts (pauta real).
-// As regras vêm da tarefa do Cowork; os desvios deliberados estão no plano de
-// docs/superpowers/plans/2026-09-10-ingestao-gmail-api.md, seção 2.
+// As regras vêm da tarefa agendada que fazia esta leitura antes do painel.
 
 export type SistemaProcesso = 'pje' | 'pje_2g' | 'eproc_tjmg' | 'eproc_trf6'
 export type StatusParser = 'ok' | 'divergente' | 'sem_cnj'
