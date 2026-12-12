@@ -151,9 +151,9 @@ A suggested order, following one court publication from the e-mail to the lawyer
 5. [`agent/cnj_router.py`](agent/cnj_router.py): `rotear` decides which court system holds each case.
 6. [`agent/runner.py`](agent/runner.py): the extraction run. It attaches to Chrome ([`sistema_auth.py`](agent/sistema_auth.py), [`chrome_saude.py`](agent/chrome_saude.py)), calls one extractor per court (start with [`pje_extractor.py`](agent/pje_extractor.py)) and saves the documents.
 7. [`agent/analyzer.py`](agent/analyzer.py): the prompt to Claude, the checks on its JSON answer (`revisar_analise`) and the cost of each call.
-8. [`web/app/processos/[id]/actions.ts`](web/app/processos/[id]/actions.ts): the lawyer approves (`aprovarRascunho` creates the task) or rejects the draft.
+8. [`web/app/processos/[id]/actions.ts`](web/app/processos/%5Bid%5D/actions.ts): the lawyer approves (`aprovarRascunho` creates the task) or rejects the draft.
 
-Each module has its tests next to it (`*.test.ts` in `web/`, `test_*.py` in `agent/`). Reading a test first is often the fastest way to see what a function is for. Known gaps are written down in `agent/docs/divida-tecnica.md` and `web/docs/divida-tecnica.md`.
+Most modules have their tests next to them (`*.test.ts` in `web/`, `test_*.py` in `agent/`). Reading a test first is often the fastest way to see what a function is for. Known gaps are written down in `agent/docs/divida-tecnica.md` and `web/docs/divida-tecnica.md`.
 
 ## Repository layout
 
